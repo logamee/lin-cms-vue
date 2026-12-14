@@ -20,10 +20,7 @@ export default {
     }
   },
   mounted() {
-    const loader = document.getElementById('loader')
-    if (loader) {
-      loader.style.display = 'none'
-    }
+    document.getElementById('loader').style.display = 'none'
   },
 }
 </script>

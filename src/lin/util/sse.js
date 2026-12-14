@@ -2,7 +2,7 @@ import { ElMessage } from 'element-plus'
 
 // import EventSourcePolyfill from 'event-source-polyfill'
 import 'event-source-polyfill/src/eventsource'
-import { getToken } from '@/lin/util/token'
+import { getToken } from './cookie'
 import store from '../../store'
 
 export default class Sse {
@@ -16,6 +16,7 @@ export default class Sse {
    */
   constructor(url, events) {
     /* eslint-disable no-undef */
+    console.log(url, events)
     this.source = new EventSourcePolyfill(url, {
       headers: {
         Authorization: getToken('access_token'),
@@ -29,24 +30,23 @@ export default class Sse {
   }
 
   open() {
-    this.source.onopen = () => {}
+    this.source.onopen = event => {
+      console.log('sse opened', event)
+    }
   }
 
   error() {
-    this.source.onerror = () => {}
+    this.source.onerror = event => {
+      console.log('error', event)
+    }
   }
 
   addEventListener(eventName) {
     this.source.addEventListener(eventName, event => {
-      try {
-        const data = JSON.parse(event.data)
-        store.commit('MARK_UNREAD_MESSAGE', { data: event.data, id: event.lastEventId })
-        if (data.message) {
-          ElMessage.warning(data.message)
-        }
-      } catch (e) {
-        console.error('Failed to parse SSE event data', e)
-      }
+      // console.log('receive one message: ', event.data)
+      // console.log('receive one message: ', event.lastEventId)
+      store.commit('MARK_UNREAD_MESSAGE', { data: event.data, id: event.lastEventId })
+      ElMessage.warning(JSON.parse(event.data).message)
     })
   }
 }

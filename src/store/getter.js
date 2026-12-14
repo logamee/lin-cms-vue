@@ -195,9 +195,10 @@ function deepTravel(obj, fuc) {
  */
 function IterationDelateMenuChildren(arr) {
   if (arr.length) {
-    for (let i = arr.length - 1; i >= 0; i -= 1) {
+    // eslint-disable-next-line no-unused-vars
+    for (const i in arr) {
       if (arr[i].children && !arr[i].children.length) {
-        arr.splice(i, 1)
+        delete arr[i]
       } else if (arr[i].children && arr[i].children.length) {
         IterationDelateMenuChildren(arr[i].children)
       }
